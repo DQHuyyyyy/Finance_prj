@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vietnam Finance Agent — Demo UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0b1020; --card:#121833; --muted:#8fa2ff; --txt:#e7ecff; --acc:#5c87ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial; background:linear-gradient(180deg,#0b1020 0%,#0b0f1a 100%); color:var(--txt); }
+    .wrap { max-width:1400px; margin:0 auto; padding:32px 16px 80px; }
+    .card { background:linear-gradient(180deg,#121833 0%,#10152a 100%); border:1px solid #1e2660; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,.25); overflow:hidden; }
+    header { padding:20px 24px; border-bottom:1px solid #1e2660; display:flex; align-items:center; gap:12px; }
+    header .logo { width:36px; height:36px; border-radius:10px; background:radial-gradient(100% 100% at 30% 20%, #6ea8ff, #5c87ff 60%, #2f47b8); box-shadow:inset 0 0 12px #9db8ff55; }
+    header h1 { margin:0; font-size:18px; font-weight:700; letter-spacing:.2px; }
+    header p { margin:0; color:#b7c4ff; font-size:12px; }
+
+    .body { padding:16px; display:grid; gap:12px; grid-template-columns:1fr; }
+
+    .prompt-row{ display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; }
+    textarea { width:100%; min-height:54px; max-height:180px; resize:vertical; border-radius:14px; padding:12px 14px; background:#0e1430; color:var(--txt); border:1px solid #253079; outline:none; font-size:14px; }
+    textarea::placeholder{ color:#8aa2ff99; }
+    button.send { height:54px; padding:0 18px; border-radius:14px; border:1px solid #2b3aa1; background:linear-gradient(180deg,#5c87ff,#4a72e3); color:white; font-weight:700; cursor:pointer; }
+    button.send[disabled]{ opacity:.6; cursor:not-allowed; }
+
+    .examples { display:flex; flex-wrap:wrap; gap:8px; }
+    .chip { background:#0e1430; border:1px solid #24317a; color:#bcd0ff; padding:8px 10px; border-radius:999px; font-size:12px; cursor:pointer; }
+
+    .answer-box{ margin-top:8px; padding:16px; border-radius:14px; background:#0e1430; border:1px solid #22307a; }
+    .answer-box h3{ margin:0 0 6px 0; font-size:14px; color:#a8b9ff; }
+    .mono { white-space:pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:13px; color:#e8ecff; }
+
+    table { width:100%; border-collapse:separate; border-spacing:0; margin-top:10px; }
+    thead th { position:sticky; top:0; background:#0c1230; z-index:1; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #1b235a; font-size:13px; }
+    tr:hover td { background:#0c1334; }
+    .muted { color:#9fb2ff; font-size:12px; }
+
+    .footer { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; color:#8ea2ff; border-top:1px solid #1e2660; }
+    .dot { width:8px; height:8px; border-radius:99px; margin-right:6px; display:inline-block; background:#2ad68f; box-shadow:0 0 10px #2ad68faa; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <div class="logo"></div>
+        <div>
+          <h1>Finance Agent — Web Demo</h1>
+          <p>Nhập câu hỏi tiếng Việt. Backend: <code>/ask</code> (FastAPI + VnStock).</p>
+        </div>
+      </header>
+      <div class="body">
+        <div class="examples">
+          <span class="chip" data-q="Lấy dữ liệu OHLCV 10 ngày gần nhất HPG?">Q1</span>
+          <span class="chip" data-q="Lấy giá đóng cửa của VCB từ đầu tháng 11 theo khung 1D?">Q2</span>
+          <span class="chip" data-q="Trong các mã BID, TCB và VCB mã nào có giá mở cửa thấp nhất trong 10 ngày qua">Q3</span>
+          <span class="chip" data-q="Tổng khối lượng giao dịch (volume) của mã VIC trong vòng 1 tuần gần đây">Q4</span>
+          <span class="chip" data-q="So sánh khối lượng giao dịch của VIC với HPG trong 2 tuần gần đây">Q5</span>
+          <span class="chip" data-q="Danh sách cổ đông lớn của VCB">Q6</span>
+          <span class="chip" data-q="Danh sách ban lãnh đạo đang làm việc của FPT">Q7</span>
+          <span class="chip" data-q="Các công ty liên kết và công ty con FPT">Q8</span>
+          <span class="chip" data-q="Lấy cho tôi toàn bộ tên các lãnh đạo đang làm việc của VCB">Q9</span>
+          <span class="chip" data-q="Tính cho tôi SMA9 của mã FPT trong 2 tuần với timeframe 1d">Q10</span>
+          <span class="chip" data-q="Tính cho tôi SMA9 và SMA20 của mã FPT trong 2 tháng với timeframe 1d">Q11</span>
+          <span class="chip" data-q="Tính cho tôi RSI14 của TCB trong 1 tuần với timeframe 1m">Q12</span>
+          <span class="chip" data-q="Tính SMA9 và SMA20 của mã TCB từ đầu tháng 11 đến nay theo khung 1m">Q13</span>
+        </div>
+
+        <div class="prompt-row">
+          <textarea id="prompt" placeholder=" "></textarea>
+          <button id="sendBtn" class="send">Gửi</button>
+        </div>
+git commit -m "Initial commit"
+        <div id="status" class="muted"></div>
+
+        <div id="result" class="answer-box" style="display:none;">
+          <h3>Câu trả lời</h3>
+          <div id="answer" class="mono"></div>
+          <div id="tableWrap"></div>
+        </div>
+      </div>
+      <div class="footer">
+        <div><span class="dot"></span>Backend sẵn sàng</div>
+        <div class="muted">VnStock Free • FastAPI</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = (path) => (location.origin.includes(':8000') ? '' : 'http://localhost:8000') + path;
+    const el = (id) => document.getElementById(id);
+
+    function renderTable(rows){
+      if(!rows || !rows.length){ return '' }
+      // Đảm bảo thứ tự cột theo OHLCV nếu có
+      const pref = ["date","open","high","low","close","volume"]; 
+      const cols = Array.from(new Set(pref.concat(Object.keys(rows[0]))));
+
+      let html = '<div style="overflow:auto;max-height:420px"><table><thead><tr>' +
+                  cols.map(c => `<th>${c.toUpperCase()}</th>`).join('') +
+                 '</tr></thead><tbody>' +
+                 rows.map(r => '<tr>' + cols.map(c => `<td>${(r[c] ?? '')}</td>`).join('') + '</tr>').join('') +
+                 '</tbody></table></div>';
+      return html;
+    }
+
+    async function ask(){
+      const q = el('prompt').value.trim();
+      if(!q){ el('status').textContent = 'Vui lòng nhập câu hỏi'; return; }
+      el('sendBtn').disabled = true;
+      el('status').textContent = 'Đang gọi /ask ...';
+      el('result').style.display = 'none';
+
+      try{
+        const res = await fetch(API('/ask'), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question:q}) });
+        const js = await res.json();
+        el('answer').textContent = js.answer || '(không có answer)';
+        el('tableWrap').innerHTML = renderTable(js?.data?.rows || []);
+        el('result').style.display = 'block';
+        el('status').textContent = '';
+      }catch(e){
+        el('status').textContent = 'Lỗi gọi API: ' + e;
+      }finally{
+        el('sendBtn').disabled = false;
+      }
+    }
+
+    el('sendBtn').addEventListener('click', ask);
+    el('prompt').addEventListener('keydown', (ev)=>{
+      if(ev.key==='Enter' && !ev.shiftKey){ ev.preventDefault(); ask(); }
+    });
+    document.querySelectorAll('.chip').forEach(x=> x.onclick = ()=>{ el('prompt').value = x.dataset.q; ask(); });
+  </script>
+</body>
+</html>
